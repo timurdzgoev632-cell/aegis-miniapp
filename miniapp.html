@@ -8,8 +8,8 @@
   <style>
     :root {
       --bg: #0b0b10;
-      --card: rgba(24, 22, 34, 0.82);
-      --border: rgba(244, 193, 99, 0.24);
+      --card: rgba(24, 22, 34, 0.86);
+      --border: rgba(244, 193, 99, 0.25);
       --gold: #f4c163;
       --purple: #b57cff;
       --orange: #ff8c42;
@@ -29,18 +29,23 @@
       display: flex; align-items: center; justify-content: space-between;
       padding: 12px 14px; border-radius: 18px;
       background: var(--card); border: 1px solid var(--border);
-      backdrop-filter: blur(14px); margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .brand { font-weight: 700; letter-spacing: 1.5px; font-size: 14px; color: var(--gold); }
     .pill {
       font-size: 11px; padding: 4px 10px; border-radius: 999px;
       background: rgba(181,124,255,0.16); color: #e2cbff; border: 1px solid rgba(181,124,255,0.35);
     }
+    .status-bar {
+      padding: 9px 12px; border-radius: 12px; font-size: 12px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+      color: #d8d4e8; margin-bottom: 12px; min-height: 36px;
+    }
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .tab {
       padding: 10px 8px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);
       background: rgba(20,19,28,0.75); color: var(--muted); font-size: 12.5px; font-weight: 600;
-      cursor: pointer; transition: 0.18s;
+      cursor: pointer;
     }
     .tab.active {
       background: linear-gradient(135deg, rgba(244,193,99,0.22), rgba(181,124,255,0.18));
@@ -50,14 +55,14 @@
     .panel.active { display: block; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 14px; margin-bottom: 12px; backdrop-filter: blur(14px);
+      padding: 14px; margin-bottom: 12px;
     }
     .card-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gold); margin-bottom: 10px; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     button.act {
       padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1);
       background: rgba(255,255,255,0.04); color: var(--text); font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: 0.15s; text-align: left;
+      cursor: pointer; text-align: left;
     }
     button.act:active { transform: scale(0.98); }
     button.act.primary {
@@ -71,7 +76,6 @@
       border: 1px solid rgba(255,255,255,0.14); background: rgba(10,10,16,0.75);
       color: var(--text); font-size: 13px; margin-bottom: 8px;
     }
-    .hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -79,6 +83,8 @@
     <div class="brand">A.E.G.I.S. // MINI APP</div>
     <div class="pill" id="tgUser">ПК Пульт</div>
   </div>
+
+  <div class="status-bar" id="statusBar">Готов к отправке команд на ПК.</div>
 
   <div class="tabs">
     <button class="tab active" data-tab="remote" onclick="switchTab('remote')">Пульт ПК</button>
@@ -131,11 +137,11 @@
       <textarea id="aiPrompt" rows="3" placeholder="Напиши задачу, вопрос или команду для ПК..."></textarea>
       <button class="act primary" style="width:100%;text-align:center" onclick="sendAi()">🚀 Отправить в A.E.G.I.S.</button>
     </div>
-    <p class="hint">Действие отправится в бот — результат придёт сообщением в чат с ботом, а мини-приложение можно свернуть.</p>
   </section>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const statusEl = document.getElementById("statusBar");
     if (tg) {
       tg.ready();
       tg.expand();
@@ -143,6 +149,9 @@
       if (u && u.first_name) {
         document.getElementById("tgUser").textContent = u.first_name;
       }
+      statusEl.textContent = "WebApp подключён (платформа: " + (tg.platform || "unknown") + ").";
+    } else {
+      statusEl.textContent = "Открыто вне Telegram WebApp — отправка в бота через sendData недоступна.";
     }
 
     function switchTab(name) {
@@ -151,10 +160,16 @@
     }
 
     function sendCmd(cmd) {
+      statusEl.textContent = "Отправляю команду: " + cmd + "...";
       if (tg && typeof tg.sendData === "function") {
-        tg.sendData(cmd);
+        try {
+          tg.sendData(cmd);
+          statusEl.textContent = "Команда отправлена в бот: " + cmd;
+        } catch (err) {
+          statusEl.textContent = "Ошибка sendData: " + err;
+        }
       } else {
-        alert("Открой этот экран внутри Telegram Mini App, чтобы отправить команду: " + cmd);
+        statusEl.textContent = "Нет объекта Telegram.WebApp.sendData для команды: " + cmd;
       }
     }
 
