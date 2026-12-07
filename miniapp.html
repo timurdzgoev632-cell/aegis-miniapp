@@ -1,0 +1,182 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A.E.G.I.S. Remote</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0b10;
+      --card: rgba(24, 22, 34, 0.82);
+      --border: rgba(244, 193, 99, 0.24);
+      --gold: #f4c163;
+      --purple: #b57cff;
+      --orange: #ff8c42;
+      --text: #f6f4fa;
+      --muted: #a6a1b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at 15% 10%, rgba(181,124,255,0.18), transparent 45%),
+                  radial-gradient(circle at 85% 20%, rgba(244,193,99,0.16), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+    }
+    .top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-radius: 18px;
+      background: var(--card); border: 1px solid var(--border);
+      backdrop-filter: blur(14px); margin-bottom: 12px;
+    }
+    .brand { font-weight: 700; letter-spacing: 1.5px; font-size: 14px; color: var(--gold); }
+    .pill {
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(181,124,255,0.16); color: #e2cbff; border: 1px solid rgba(181,124,255,0.35);
+    }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .tab {
+      padding: 10px 8px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(20,19,28,0.75); color: var(--muted); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: 0.18s;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, rgba(244,193,99,0.22), rgba(181,124,255,0.18));
+      color: var(--text); border-color: var(--gold);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px; margin-bottom: 12px; backdrop-filter: blur(14px);
+    }
+    .card-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gold); margin-bottom: 10px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button.act {
+      padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04); color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: 0.15s; text-align: left;
+    }
+    button.act:active { transform: scale(0.98); }
+    button.act.primary {
+      background: linear-gradient(135deg, rgba(244,193,99,0.28), rgba(255,140,66,0.22));
+      border-color: var(--gold);
+    }
+    button.act.danger { border-color: rgba(255,95,95,0.4); color: #ffb8b8; }
+    .sub { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; font-weight: 400; }
+    input, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(10,10,16,0.75);
+      color: var(--text); font-size: 13px; margin-bottom: 8px;
+    }
+    .hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">A.E.G.I.S. // MINI APP</div>
+    <div class="pill" id="tgUser">ПК Пульт</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="remote" onclick="switchTab('remote')">Пульт ПК</button>
+    <button class="tab" data-tab="tasks" onclick="switchTab('tasks')">Дела и Фокус</button>
+    <button class="tab" data-tab="ask" onclick="switchTab('ask')">Запрос ИИ</button>
+  </div>
+
+  <section id="panel-remote" class="panel active">
+    <div class="card">
+      <div class="card-title">Быстрое управление ПК</div>
+      <div class="grid2">
+        <button class="act primary" onclick="sendCmd('/screen')">📸 Скриншот<span class="sub">Фото экрана в чат</span></button>
+        <button class="act" onclick="sendCmd('/status')">⚡ Статус дня<span class="sub">Задачи, фокус, заряд</span></button>
+        <button class="act" onclick="sendCmd('/play')">⏯ Пауза / Плей<span class="sub">Медиа на ПК</span></button>
+        <button class="act" onclick="sendCmd('/next')">⏭ След. трек<span class="sub">Переключить аудио</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Автосценарии ПК</div>
+      <div class="grid2">
+        <button class="act primary" onclick="sendCmd('/run focus_mode')">🎯 Режим фокуса<span class="sub">Пауза медиа + папка</span></button>
+        <button class="act" onclick="sendCmd('/run clean_downloads')">🧹 Разбор Загрузок<span class="sub">Сортировка файлов</span></button>
+        <button class="act" onclick="sendCmd('/run dev_workspace')">💻 Среда A.E.G.I.S.<span class="sub">Открыть проект</span></button>
+        <button class="act danger" onclick="sendCmd('/lock')">🔒 Блокировка<span class="sub">Закрыть сессию ПК</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-tasks" class="panel">
+    <div class="card">
+      <div class="card-title">Дела на день и сводка</div>
+      <div class="grid2">
+        <button class="act primary" onclick="sendCmd('/tasks')">📋 Список дел<span class="sub">Показать 5 дел</span></button>
+        <button class="act" onclick="sendCmd('/briefing')">📌 Сводка дня<span class="sub">План и фокус</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Отметить / Добавить дело</div>
+      <input type="text" id="taskInput" placeholder="Номер (например 1) или новое дело..." />
+      <div class="grid2">
+        <button class="act primary" onclick="completeTask()">✅ Выполнено №</button>
+        <button class="act" onclick="addTask()">➕ Добавить дело</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-ask" class="panel">
+    <div class="card">
+      <div class="card-title">Команда или вопрос в A.E.G.I.S.</div>
+      <textarea id="aiPrompt" rows="3" placeholder="Напиши задачу, вопрос или команду для ПК..."></textarea>
+      <button class="act primary" style="width:100%;text-align:center" onclick="sendAi()">🚀 Отправить в A.E.G.I.S.</button>
+    </div>
+    <p class="hint">Действие отправится в бот — результат придёт сообщением в чат с ботом, а мини-приложение можно свернуть.</p>
+  </section>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (u && u.first_name) {
+        document.getElementById("tgUser").textContent = u.first_name;
+      }
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
+    }
+
+    function sendCmd(cmd) {
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(cmd);
+      } else {
+        alert("Открой этот экран внутри Telegram Mini App, чтобы отправить команду: " + cmd);
+      }
+    }
+
+    function completeTask() {
+      const v = (document.getElementById("taskInput").value || "").trim();
+      const num = (v.match(/\d+/) || ["1"])[0];
+      sendCmd("/done " + num);
+    }
+
+    function addTask() {
+      const v = (document.getElementById("taskInput").value || "").trim();
+      if (!v) return;
+      sendCmd("/add " + v);
+      document.getElementById("taskInput").value = "";
+    }
+
+    function sendAi() {
+      const v = (document.getElementById("aiPrompt").value || "").trim();
+      if (!v) return;
+      sendCmd(v);
+      document.getElementById("aiPrompt").value = "";
+    }
+  </script>
+</body>
+</html>
