@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate" />
+  <title>A.E.G.I.S. Remote</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0b10;
+      --card: rgba(24, 22, 34, 0.86);
+      --border: rgba(244, 193, 99, 0.25);
+      --gold: #f4c163;
+      --purple: #b57cff;
+      --orange: #ff8c42;
+      --text: #f6f4fa;
+      --muted: #a6a1b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(181, 124, 255, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(244, 193, 99, 0.16), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      font-size: 14px;
+      color: var(--gold);
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(181, 124, 255, 0.16);
+      color: #e2cbff;
+      border: 1px solid rgba(181, 124, 255, 0.35);
+    }
+
+    .status-bar {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #d8d4e8;
+      margin-bottom: 12px;
+      min-height: 36px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(20, 19, 28, 0.75);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, rgba(244, 193, 99, 0.22), rgba(181, 124, 255, 0.18));
+      color: var(--text);
+      border-color: var(--gold);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button.act {
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    button.act:active {
+      transform: scale(0.98);
+    }
+
+    button.act.primary {
+      background: linear-gradient(135deg, rgba(244, 193, 99, 0.28), rgba(255, 140, 66, 0.22));
+      border-color: var(--gold);
+    }
+
+    button.act.danger {
+      border-color: rgba(255, 95, 95, 0.4);
+      color: #ffb8b8;
+    }
+
+    .sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+      font-weight: 400;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(10, 10, 16, 0.75);
+      color: var(--text);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body class="notranslate" translate="no">
+  <div class="top">
+    <div class="brand">A.E.G.I.S. // MINI APP</div>
+    <div class="pill" id="tgUser">?? ?????</div>
+  </div>
+
+  <div class="status-bar" id="statusBar">????? ? ???????? ?????? ?? ??.</div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="remote" onclick="switchTab('remote')">????? ??</button>
+    <button class="tab" data-tab="tasks" onclick="switchTab('tasks')">???? ? ?????</button>
+    <button class="tab" data-tab="ask" onclick="switchTab('ask')">?????? ??</button>
+  </div>
+
+  <section id="panel-remote" class="panel active">
+    <div class="card">
+      <div class="card-title">??????? ?????????? ??</div>
+      <div class="grid2">
+        <button class="act primary" onclick="sendCmd('/screen')">?? ????????<span class="sub">???? ?????? ? ???</span></button>
+        <button class="act" onclick="sendCmd('/status')">? ?????? ???<span class="sub">??????, ?????, ?????</span></button>
+        <button class="act" onclick="sendCmd('/play')">? ????? / ????<span class="sub">????? ?? ??</span></button>
+        <button class="act" onclick="sendCmd('/next')">? ????. ????<span class="sub">??????????? ?????</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">???????????? ??</div>
+      <div class="grid2">
+        <button class="act primary" onclick="sendCmd('/run focus_mode')">?? ????? ??????<span class="sub">????? ????? + ?????</span></button>
+        <button class="act" onclick="sendCmd('/run clean_downloads')">?? ?????? ????????<span class="sub">?????????? ??????</span></button>
+        <button class="act" onclick="sendCmd('/run dev_workspace')">?? ????? A.E.G.I.S.<span class="sub">??????? ??????</span></button>
+        <button class="act danger" onclick="sendCmd('/lock')">?? ??????????<span class="sub">??????? ?????? ??</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-tasks" class="panel">
+    <div class="card">
+      <div class="card-title">???? ?? ???? ? ??????</div>
+      <div class="grid2">
+        <button class="act primary" onclick="sendCmd('/tasks')">?? ?????? ???<span class="sub">???????? 5 ???</span></button>
+        <button class="act" onclick="sendCmd('/briefing')">?? ?????? ???<span class="sub">???? ? ?????</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">???????? / ???????? ????</div>
+      <input type="text" id="taskInput" placeholder="????? (????????, 1) ??? ????? ????..." />
+      <div class="grid2">
+        <button class="act primary" onclick="completeTask()">? ????????? ?</button>
+        <button class="act" onclick="addTask()">? ???????? ????</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-ask" class="panel">
+    <div class="card">
+      <div class="card-title">??????? ??? ?????? ? A.E.G.I.S.</div>
+      <textarea id="aiPrompt" rows="3" placeholder="?????? ??????, ?????? ??? ??????? ??? ??..."></textarea>
+      <button class="act primary" style="width:100%;text-align:center" onclick="sendAi()">?? ????????? ? A.E.G.I.S.</button>
+    </div>
+  </section>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const statusEl = document.getElementById("statusBar");
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (u && u.first_name) {
+        document.getElementById("tgUser").textContent = u.first_name;
+      }
+      statusEl.textContent = "WebApp ????????? (?????????: " + (tg.platform || "unknown") + ").";
+    } else {
+      statusEl.textContent = "??????? ??? Telegram WebApp ? ???????? ? ???? ????? sendData ??????????.";
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + name));
+    }
+
+    const BOT_TOKEN = "9214325043:AAHVGmaPefMMSId49DdwmsjkUCg6a6sPU1M";
+    const CHAT_ID = "5428876539";
+
+    async function sendCmd(cmd) {
+      statusEl.textContent = "????????? ???????: " + cmd + "...";
+      if (tg && typeof tg.sendData === "function") {
+        try {
+          tg.sendData(cmd);
+        } catch (_) {}
+      }
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: CHAT_ID, text: cmd })
+        });
+        if (res.ok) {
+          statusEl.textContent = "??????? ??????????: " + cmd;
+          return;
+        }
+        statusEl.textContent = "?????? API: HTTP " + res.status;
+      } catch (err) {
+        statusEl.textContent = "?????? ????: " + err;
+      }
+    }
+
+    function completeTask() {
+      const v = (document.getElementById("taskInput").value || "").trim();
+      const num = (v.match(/\d+/) || ["1"])[0];
+      sendCmd("/done " + num);
+    }
+
+    function addTask() {
+      const v = (document.getElementById("taskInput").value || "").trim();
+      if (!v) return;
+      sendCmd("/add " + v);
+      document.getElementById("taskInput").value = "";
+    }
+
+    function sendAi() {
+      const v = (document.getElementById("aiPrompt").value || "").trim();
+      if (!v) return;
+      sendCmd(v);
+      document.getElementById("aiPrompt").value = "";
+    }
+  </script>
+</body>
+</html>
